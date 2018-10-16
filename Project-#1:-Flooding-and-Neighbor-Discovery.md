@@ -55,7 +55,7 @@ _To broadcast to all nodes use the constant broadcasting address_
 
 
 ### Test cases
-
+TBA
 
 ## Task 2: Neighbor Discovery (50%)
 
@@ -77,7 +77,7 @@ _Use a timer to continuously run neighbor discovery in the background_
 ### Modifications
 _New timer function in `Node.nc`_
 
-_New list struct in `Node.nc`_
+_New `nList` struct in `Node.nc`_
 
 _New handlers in `Receive.receive()`_
 
@@ -114,7 +114,7 @@ _handle:_
     `seq`       ->  `= 0`
 >
 
-#### NEW `nList` struct
+#### _New `nList` struct in `Node.nc`_
 * Accept `neighbor` datatype in wired `nListC` component
 >
     components new ListC(neighbor, 64) as nListC;
@@ -131,8 +131,31 @@ _handle:_
      // object containing a `neighbor_id`
 
 
+#### _New handlers in `Receive.receive()`_
+
+* Add pack casting sanity check
+>
+    /* cast to void pointer */
+    if(len==sizeof(pack))
+    /* if incoming msg `len` is valid */
+
+* Handle neighbor discovery protocols
+>    
+     if(myMsg->protocol == NEIGHBOR_REQUEST) {    // packet marked as neighbor ping
+         /* rebroadcast makePack() using the `NEIGHBOR_RECIEVE` protocol
+          *  modified parameters:
+          *  `src = TOS_NODE_ID`, `dest = myMsg->dest`, 
+          *  `TTL = myMsg->TTL-1`, `protocol = NEIGHBOR_RECIEVE`
+          *
+          * General command (without updates):
+          * makePack(&sendPackage, src, dest, TTL, protocol, seq, payload, PACKET_MAX_PAYLOAD_SIZE);
+          */
+      }
 
 
+
+
+      
 
 ### Test cases
 
