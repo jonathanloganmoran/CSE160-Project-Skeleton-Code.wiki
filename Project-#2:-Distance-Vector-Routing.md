@@ -32,36 +32,24 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
 
 ### Modifications
 
-_New neighbor refresh routine_ <br>
+#### _New neighbor refresh routine_ <br>
+* _New neighbor refresh `ntimer`_ <br>
+* _New neighbor update table `nRefresher`_ <br>
 
-_New neighbor refresh `ntimer`_ <br>
+#### _New routing routine_ <br>
+* _New `route` struct_ <br>
+  > `typedef nx_struct route { .. }` in `packet.h`
+* _New forwarding + routing tables_ <br>
+  > `forwardTable` <br>
+  > `routeTable`
+* _New routing protocol in `protocol.h`_ <br>
+  > `bool found` flags new or changed nodes from `forwardTable` and `routeTable`
 
-
-_New `route` struct_ <br>
-* `typedef nx_struct route { .. }` in `packet.h`
-
-_New routing protocol in `protocol.h`_ <br>
-
-
-_New forwarding + routing tables_ <br>
-* `forwardTable` 
-* `routeTable`
-
+#### _New global route handling_
+* _Detect second `found` flag_
+  > used for later Split Horizon Poison Reverse implementation
 
 ### Pseudocode
-
- * Uses a maximum Time To Live (`TTL`) mechanism to kill packets
-
-  * The sequence number (`seq`) is stored in the header of each packet <br> 
-   
-  * `seq` is incremented when `sendPackage()` is called 
-
-  * if `myMsg->src == TOS_NODE_ID`
-  * We assume zero cost metrics (next-hop `cost` == 1) 
-
-  * Avoid deterministic implementations
-  * `AM_BROADCAST_ADDR` will flood packets to all neighboring nodes
-  * _Warning:_ packet circulation may occur
 
 
 ### Test cases
