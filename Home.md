@@ -9,7 +9,7 @@ The following four projects are designed to emulate various network protocols on
 >  More information on the TOSSIM simulator can be found at: <br> http://tinyos.stanford.edu/tinyos-wiki/index.php/TOSSIM
 
 Each of the four projects and their implementation is found below:
-* Project #1: Flooding and Neighbor Discovery
+* [[Project #1: Flooding and Neighbor Discovery]]
 * Project #2: Distance Vector Routing
 * Project #3: TBA
 * Project #4: TBA
