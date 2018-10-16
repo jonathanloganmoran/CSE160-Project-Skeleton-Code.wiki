@@ -3,7 +3,7 @@ We will be building a network-layer multi-hop routing function using the DVR spl
 ## Index
 1. [[Task 1: Distance Vector implementation (70%)]]
 2. [[Task 2: Split Horizon with Poison Reverse (20%)]]
-3. Design Questions
+3. [[Design Questions]]
 4. References
 
 ## Task 1: Distance Vector implementation (70%)
@@ -131,26 +131,34 @@ TBA
 ## Design Questions
 
 1. What are the pros and cons of using distance vector routing over link-state routing?
- > DVR: better for smaller networks, inefficient knowledge convergence
- > LS: better scalability, can handle network changes using flooding
+> 
+    DVR: better for smaller networks, inefficient knowledge convergence
+    LS: better scalability, can handle network changes using flooding
+
 2. Does your routing algorithm produce symmetric routes (that follow the same path from X to Y in reverse when going from Y to X)?
- > this implementation produces symmetric routing
- > the most-efficient route will likely be symmetric (bc uniform costs and double-linked route config)
- > even with varying topology and non-uniform hop-metrics, routes will not likely change for this net
+ > 
+    this implementation produces symmetric routing
+    the most-efficient route will likely be symmetric (bc uniform costs and double-linked route config)
+    even with varying topology and non-uniform hop-metrics, routes will not likely change for this net
 3. What if a node advertised itself as having a route to some nodes, but never forwards the packets to those nodes? Is there anything you can do in your implementation to handle this case? 
- > routes that aren’t chosen still remain in the routing table
-  the most-efficient route will always  be chosen
- > there is no change in functionality when choosing to store inefficient routes
-  in split horizon-poison reverse, this is properly handled
+ > 
+    routes that aren’t chosen still remain in the routing table
+    the most-efficient route will always  be chosen
+    there is no change in functionality when choosing to store inefficient routes
+    in split horizon-poison reverse, this is properly handled
+
 4. What happens if a distance vector packet is lost or corrupted?
- > the route will not be advertised through the network
-  forward and route tables do not receive any update
- > can be handled using link-state routing
-  a route-request will manually  trigger an update
+ > 
+    the route will not be advertised through the network
+    forward and route tables do not receive any update
+    can be handled using link-state routing
+    a route-request will manually  trigger an update
+
 5. What would happen if a node alternated between advertising and withdrawing a route to a node every few milliseconds? How might you modify your implementation to deal with this case?
- > a metric can be chosen to prevent congestion and handle NEIGHBORREPLY delay
-   updates are only broadcasted when TTL = 0
- > forward and route tables do not receive any updates if NEIGHBOR_LIFESPAN > 0 
+ > 
+    a metric can be chosen to prevent congestion and handle NEIGHBORREPLY delay
+    updates are only broadcasted when TTL = 0
+    forward and route tables do not receive any updates if NEIGHBOR_LIFESPAN > 0 
 
 
 
