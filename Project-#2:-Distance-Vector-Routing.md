@@ -114,8 +114,9 @@ _Assume link quality estimates will be calculated_ <br>
   > `NEIGHBOR_ROUTEUPDATE = 8`
 
 #### _New routing timer_
-* `rtimer` in `Node.nc`
-  > check if updates have been found
+* check if updates have been found
+  > 
+   `rtimer` in `Node.nc`
 
 ### Pseudocode
 
