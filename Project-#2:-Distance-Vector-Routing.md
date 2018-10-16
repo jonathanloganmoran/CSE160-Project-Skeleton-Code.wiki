@@ -43,18 +43,11 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
 #### _New routing routine_ <br>
 * _New `route` struct_ <br>
 * _New forwarding + routing tables_ <br>
-> 
-     forwardTable  // detect local nList changes
-     routeTable    // update when forwardTable changes
 
 * _New routing protocol in `protocol.h`_ <br>
->
-     bool found    // flags new or changed nodes 
-                   // from `forwardTable` and `routeTable`
 
 #### _New global route handling_
 * _Detect second `found` flag_
-  > used for later Split Horizon Poison Reverse implementation
 
 ### Pseudocode
 
@@ -71,7 +64,7 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
      TTL                     // to handle neighbor death
 
 #### _New neighbor refresh routine_ <br>
-* _New neighbor refresh `ntimer`_ <br>
+* New neighbor refresh `ntimer` <br>
 >   
     /* ntimer.fired() has the following variables: 
          * bool found        // flag if not in nList
@@ -129,7 +122,6 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
 
 
 * _New neighbor update table `nRefresher`_ <br>
-  >  Pushes changes to `nList`
 
 
 ### Test cases
@@ -168,11 +160,13 @@ _Assume link quality estimates will be calculated_ <br>
 
 ### Modifications
 
-#### _New routing protocols_
-* Check for neighbor connections
-* Handle successful neighbor reply
-* Catch route updates
 
+#### _New `packet.h` parameters_
+#### _New `nx_struct route` type_
+#### _New routing protocols_
+* `NEIGHBOR_REQUEST` Check neighbor connections
+* `NEIGHBOR_RECEIVE` Handle successful neighbor reply
+* `NEIGHBOR_ROUTEUPDATE` Send route updates
 #### _New routing timer_
 * check if updates have been found
 
@@ -182,49 +176,47 @@ _Assume link quality estimates will be calculated_ <br>
 
 #### _New `packet.h` parameters_
 
-* new `nx_struct route { .. }route;` type
+##### _New `nx_struct route { .. }route;` type_
 >
-     dest                      // to identify neighbor node 
-     next                      // to handle neighbor death
-     cost                      // use a next-hop metric
+     dest                      // stores node_id of route dest
+     next                      // next-hop neighbor_id to reach dest
+     cost                      // the real_hop count to dest from shortest_path
 
-#### _New routing protocols_
-* Check for neighbor connections
-  > `NEIGHBOR_REQUEST = 10`
-* Handle successful neighbor reply
-  > `NEIGHBOR_RECEIVE = 11`
-* Catch route updates
-  > `NEIGHBOR_ROUTEUPDATE = 8`
+##### _New routing protocols_
+>
+     NEIGHBOR_REQUEST = 10     // check for neighbor connections
+     NEIGHBOR_RECEIVE = 11     // handle successful neighbor reply
+     NEIGHBOR_ROUTEUPDATE = 8  // send route updates
 
 #### _New routing update routine_ <br>
-* _New routing table refresh `rtimer`_ <br>
+##### _New routing table refresh `rtimer`_ <br>
 >   
     /* rtimer.fired() has the following variables: 
-         * bool found        // flag if not in nList
-         * bool empty        // flag if nRefresher is empty
-         * neighbor n        // element from nList
-         * route r           // element from nRefresher
-         * route* rp
+         * bool found                // flag if dest is in forwardTable
+         * bool empty                // unused in rtimer -- checks before
+         * neighbor n                // element from nList
+         * route r                   // element from forwardTable
+         * route* rp                 // pointer to routeTable element
          * uint16_t i;
    	 * uint16_t j;
-   	 * uint16_t fsize;
-   	 * uint16_t nsize;
-   	 * uint16_t rsize;
+   	 * uint16_t fsize;           // size of forwardTable
+   	 * uint16_t nsize;           // size of nList
+   	 * uint16_t rsize;           // size of routeTable
      */
-
+>
      /* rtimer.fired() performs the following routing table update process:
          * EVERY 20MS, DO ROUTINE:
          *
          * for i = 0 to nsize {
          *     get(i) from nList 
          *     flag found = FALSE
-         *     for j = 0 to fsize {          CHECK FOR FORWARDING UPDATES
+         *     for j = 0 to fsize {              CHECK FOR FORWARDING UPDATES
          *         get(j) from forwardTable
          *         if r.dest == n.id { 
-         *             flag found = TRUE;    EXISTS IN FORWARDING TABLE
+         *             flag found = TRUE;        EXISTS IN FORWARDING TABLE
          *             break loop
          *
-         * if found == FALSE                 UPDATE NODE DEATH USING POISON REVERSE
+         * if found == FALSE                     UPDATE NODE DEATH USING POISON REVERSE
          *    set r.dest = n.id
          *    set r.next = n.id
          *    set r.cost = 1
