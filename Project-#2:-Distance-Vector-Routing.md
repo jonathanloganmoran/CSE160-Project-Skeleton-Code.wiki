@@ -34,24 +34,14 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
 
 #### _New `packet.h` parameters_
 * changes to enum { .. }
->
-     MAX_TTL = 10
-     NEIGHBOR_LIFESPAN = 3
-     INFINITE_COST = 0
 * new `nx_struct neighbor { ..}` type
->
-     id      // to identify neighbor node 
-     TTL     // to handle neighbor death
-
 
 #### _New neighbor refresh routine_ <br>
 * _New neighbor refresh `ntimer`_ <br>
 * _New neighbor update table `nRefresher`_ <br>
-  >  Pushes changes to `nList`
 
 #### _New routing routine_ <br>
 * _New `route` struct_ <br>
-  > `typedef nx_struct route { .. }` in `packet.h`
 * _New forwarding + routing tables_ <br>
 > 
      forwardTable  // detect local nList changes
@@ -67,6 +57,79 @@ _Assume `cost` is hop-based and does not include link quality estimates_ <br>
   > used for later Split Horizon Poison Reverse implementation
 
 ### Pseudocode
+
+#### _New `packet.h` parameters_
+* changes to `enum { .. }`
+>
+     MAX_TTL = 10
+     NEIGHBOR_LIFESPAN = 3    // number of missed neighbor updates before assumed death
+     INFINITE_COST = 0        // using split horizon poison reverse
+
+* new `nx_struct neighbor { .. }neighbor;` type
+>
+     id                      // to identify neighbor node 
+     TTL                     // to handle neighbor death
+
+#### _New neighbor refresh routine_ <br>
+* _New neighbor refresh `ntimer`_ <br>
+>   
+    /* ntimer.fired() has the following variables: 
+         * bool found        // flag if not in nList
+         * bool empty        // flag if nRefresher is empty
+         * neighbor n        // element from nList
+         * neighbor nr       // element from nRefresher
+         * neighbor* np;     // pointer to reduce TTL for each nList neighbor
+         * uint16_t i;       // loop iterators
+         * uint16_t j;
+         * uint16_t nsize;   // size of nList
+         * uint16_t nrsize;  // size of nRefresher
+         */
+
+     /* ntimer.fired() performs the following neighbor refresh process:
+         * EVERY 20MS, DO THE FOLLOWING NEIGHBOR
+         * for i = 0 to nsize { reduce TTL for all neighbors in nList }
+         * check if nRefresher isEmpty() 
+         *
+         * HANDLE UPDATES
+         * while(!empty) { 
+         *    pop each element from nRefresher
+         *    set bool found = FALSE
+         *    for j = 0 to nsize {
+         *        fetch getAddr(j) from nList
+         *        check if np->id == nr.id was already in nList
+         *        if true: set TTL to NEIGHBOR_LIFESPAN, flag found = TRUE and break loop
+         *    if found == FALSE { neighbor wasn't already in nList
+         *        put nr into nList
+         *
+         * CHECK TTL CONDITION
+         * for i = 0 to nsize { wipe changes from nList
+         *     fetch first element from nList
+         *     if TTL > 0 { push n back to nList }
+         *
+         * BROADCAST NEIGHBOR REFRESH PACKET
+         * makePack( see Modifications section for parameters)
+
+    /* INITIALIZE TIMER */
+
+    /* NodeC.nc: init new timer interface */
+    components new TimerMilliC() as ntimerC;
+    components Node.ntimer -> ntimerC;
+
+    /* Node.nc: wire timer */
+    uses interface Timer<TMilli> as ntimer;
+
+    /* Node.nc: initialize periodic timer */
+    event void Boot.booted(){
+        call ntimer.startPeriodic(2000000);
+    
+    /* Node.nc: give timer functionality
+    event void ntimer.fired() { /* HANDLE NEIGHBOR REFRESH */ }
+
+    /* 
+
+
+* _New neighbor update table `nRefresher`_ <br>
+  >  Pushes changes to `nList`
 
 
 ### Test cases
@@ -107,20 +170,69 @@ _Assume link quality estimates will be calculated_ <br>
 
 #### _New routing protocols_
 * Check for neighbor connections
+* Handle successful neighbor reply
+* Catch route updates
+
+#### _New routing timer_
+* check if updates have been found
+
+
+### Pseudocode
+
+
+#### _New `packet.h` parameters_
+
+* new `nx_struct route { .. }route;` type
+>
+     dest                      // to identify neighbor node 
+     next                      // to handle neighbor death
+     cost                      // use a next-hop metric
+
+#### _New routing protocols_
+* Check for neighbor connections
   > `NEIGHBOR_REQUEST = 10`
 * Handle successful neighbor reply
   > `NEIGHBOR_RECEIVE = 11`
 * Catch route updates
   > `NEIGHBOR_ROUTEUPDATE = 8`
 
-#### _New routing timer_
-* check if updates have been found
-  > 
-   `rtimer` in `Node.nc`
+#### _New routing update routine_ <br>
+* _New routing table refresh `rtimer`_ <br>
+>   
+    /* rtimer.fired() has the following variables: 
+         * bool found        // flag if not in nList
+         * bool empty        // flag if nRefresher is empty
+         * neighbor n        // element from nList
+         * route r           // element from nRefresher
+         * route* rp
+         * uint16_t i;
+   	 * uint16_t j;
+   	 * uint16_t fsize;
+   	 * uint16_t nsize;
+   	 * uint16_t rsize;
+     */
 
-### Pseudocode
-
-
+     /* rtimer.fired() performs the following routing table update process:
+         * EVERY 20MS, DO ROUTINE:
+         *
+         * for i = 0 to nsize {
+         *     get(i) from nList 
+         *     flag found = FALSE
+         *     for j = 0 to fsize {          CHECK FOR FORWARDING UPDATES
+         *         get(j) from forwardTable
+         *         if r.dest == n.id { 
+         *             flag found = TRUE;    EXISTS IN FORWARDING TABLE
+         *             break loop
+         *
+         * if found == FALSE                 UPDATE NODE DEATH USING POISON REVERSE
+         *    set r.dest = n.id
+         *    set r.next = n.id
+         *    set r.cost = 1
+         *    pushback(r) onto forward and route tables
+         *    broadcast makePack() with settings for routing
+         *    call exclusiveBroadcast(n.id) function
+         *    increment currentSeq
+         */
 ### Test cases
 _Referenced from Dr. Alberto E. Cerpa's Project #1 handout_ <br>
 
