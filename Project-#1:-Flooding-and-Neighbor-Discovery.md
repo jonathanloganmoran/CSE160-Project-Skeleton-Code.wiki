@@ -1,8 +1,8 @@
 We will be implementing _flooding_ and _neighbor discovery_ protocols in this TinyOS simulated network
 
 ## Index
-1. [Task 1: Flooding (40%)]
-2. [Task 2: Neighbor Discovery (50%)]
+1. [[Task 1: Flooding (40%)]]
+2. [[Task 2: Neighbor Discovery (50%)]]
 3. Design Questions
 4. References
 
