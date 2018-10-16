@@ -176,20 +176,20 @@ _Assume link quality estimates will be calculated_ <br>
 
 #### _New `packet.h` parameters_
 
-##### _New `nx_struct route { .. }route;` type_
+##### _NEW `nx_struct route { .. }route;` type_
 >
      dest                      // stores node_id of route dest
      next                      // next-hop neighbor_id to reach dest
      cost                      // the real_hop count to dest from shortest_path
 
-##### _New routing protocols_
+##### _NEW routing protocols_
 >
      NEIGHBOR_REQUEST = 10     // check for neighbor connections
      NEIGHBOR_RECEIVE = 11     // handle successful neighbor reply
      NEIGHBOR_ROUTEUPDATE = 8  // send route updates
 
 #### _New routing update routine_ <br>
-##### _New routing table refresh `rtimer`_ <br>
+##### _NEW routing table refresh `rtimer`_ <br>
 >   
     /* rtimer.fired() has the following variables: 
          * bool found                // flag if dest is in forwardTable
@@ -225,6 +225,23 @@ _Assume link quality estimates will be calculated_ <br>
          *    call exclusiveBroadcast(n.id) function
          *    increment currentSeq
          */
+
+##### _NEW neighbor broadcasting method `void exclusiveBroadcast()`_ <br>
+>
+    /* exclusiveBroadcast(uint16_t exception) broadcasts updates to all neighbors:
+         * uint16_t i
+         * uint_16t size                               size of nList entries
+         * for i = 0 to size {
+         *     get(i) from nList 
+         *     if n.id != exception {
+         *         BROADCAST UPDATES TO ALL BUT SRC NODE
+         *         call Sender.send(sendPackage, n.id)
+
+##### _NEW ListC.nc command: `getAddr()`_ <br>
+    /* getAddr(uint16_t position) broadcasts updates to all of node's neighbors:
+         * uint16_t position is the node_id
+     */
+
 ### Test cases
 _Referenced from Dr. Alberto E. Cerpa's Project #1 handout_ <br>
 
