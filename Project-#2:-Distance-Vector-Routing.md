@@ -9,7 +9,7 @@ We will be building a network-layer multi-hop routing function using the DVR spl
 ## Task 1: Distance Vector implementation (70%)
 
 ### Objectives
-_Referenced from Dr. Alberto E. Cerpa's Project #1 handout_ <br>
+_Referenced from Dr. Alberto E. Cerpa's Project #2 handout_ <br>
 
 #### Distance Vector Routing (DVR)
 > * _Create a struct in order to store DVR information_ <br> 
