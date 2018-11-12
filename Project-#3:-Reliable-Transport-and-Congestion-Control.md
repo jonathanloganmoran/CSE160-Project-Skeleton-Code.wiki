@@ -14,18 +14,25 @@ Our goal is to implement a four-tuple connection using a combination of the `src
 
 ### Correctness Constraints
 **Connection setup and teardown**
-* _Packets containing SYN/ACK/FIN flags do not carry payload data_
+* _Packets containing `SYN`/`ACK`/`FIN` flags *do not* carry payload data_
 * _You must support multiple, concurrent connections_
-* _Design a transport connection structure_
+* _Design a transport connection passing `sock` structure_
 
 ### Modifications
-* _NEW `TCP` timers_
+**Connection setup and teardown**
+* _NEW (setup): `SYN`/`SYN+ACK`/`ESTABLISHED` state flags_
 
-* _NEW `testServer()` and `testClient()` conditions_
+* _NEW (setup): `LISTEN` state and `listen()` client initiation_
 
-* _NEW `closeConnection()` handler_
+* _NEW (timer method): `TCP` socket_
 
-* _NEW `buff()` usage_
+* _NEW (setup): `testServer()` and `testClient()` conditions_
+
+* _NEW (teardown): `closeConnection()` handler_
+
+* _NEW (task method): write/send buffers using `buff()`_
+
+* _NEW ()
 
 ### Pseudocode
 _NEW `TCP` timers_
@@ -61,6 +68,12 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 * _The `curr_seq` advances in terms of bytes of sent data_
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
 * _Design a transport connection structure_
+**Checking Acknowledgements**
+* _**Edge Case #1**: The `typical` buffer | Last byte sent is larger than last byte ACKed_
+
+* _**Edge Case #2**: The `typical` buffer | `ACK == TRUE` when `prev` has been fully queued_
+
+* _**Edge Case #3**: The `wrap around` buffer | `lastSent < lastACK + lastSent`_
 
 ### Modifications
 * _NEW `packet.h` parameters_
