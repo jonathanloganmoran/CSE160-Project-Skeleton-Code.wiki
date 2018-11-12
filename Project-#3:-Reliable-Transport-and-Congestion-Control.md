@@ -67,6 +67,7 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 **Reliable Transport**
 * _The `curr_seq` advances in terms of bytes of sent data_
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
+
 **Checking Acknowledgements**
 * **Edge Case #1**: _The `typical` buffer_ | Last byte sent is larger than last byte ACKed
 
@@ -87,8 +88,8 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 * _NEW `packet.h` parameters_
 * init packet and transport parameters
 >   
-    uint8_t SYN                     // connection request sent
-    uint8_t ACK                     // receive confirmation from server
+    uint8_t SYN                                     // connection request sent
+    uint8_t ACK                                     // receive confirmation from server
     /* ESTABLISHED confirms connection setup */
     uint16_t curr_seq               
 
@@ -98,14 +99,15 @@ _NEW `sockPack` struct_
     * `nx_uint16_t TTL`: detect packet loss with a transport layer sequence num
 
 _NEW `socket` struct_
-* `typedef n_struct socket { `
-    * `nx_uint16_t src`: `node.id` of current node
-    * `nx_uint16_t dest`: destination's `node.id`
-    * `nx_uint16_t destPort`: *NEW for T3.2*
-    * `nx_uint16_t srcPort`: *NEW for T3.2*
-    *
-    * `sockPack inbound[MAX_TRANS_SIZE]` buffer to store inbound data
-    * `sockPack outbound[MAX_TRANS_SIZE]` buffer to store outbound data
+>
+    typedef n_struct socket { 
+        nx_uint16_t src:                              // the current `node.id`
+        nx_uint16_t dest:                             // destination `node.id`
+        nx_uint16_t destPort:                         // NEW for T3.1
+        nx_uint16_t srcPort:                          // NEW for T3.1
+    /* init write/send for T3.1 buffers */
+    sockPack inbound[MAX_TRANS_SIZE]                  // buffer to store inbound data
+    sockPack outbound[MAX_TRANS_SIZE]                 // buffer to store outbound data
 
 ### Test Cases
   * TBA
