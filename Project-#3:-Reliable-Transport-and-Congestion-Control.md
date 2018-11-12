@@ -67,13 +67,12 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 **Reliable Transport**
 * _The `curr_seq` advances in terms of bytes of sent data_
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
-* _Design a transport connection structure_
 **Checking Acknowledgements**
-* _**Edge Case #1**: The `typical` buffer | Last byte sent is larger than last byte ACKed_
+* **Edge Case #1**: _The `typical` buffer_ | Last byte sent is larger than last byte ACKed
 
-* _**Edge Case #2**: The `typical` buffer | `ACK == TRUE` when `prev` has been fully queued_
+* **Edge Case #2**: _The `typical` buffer_ | `ACK == TRUE` when `prev` has been fully queued
 
-* _**Edge Case #3**: The `wrap around` buffer | `lastSent < lastACK + lastSent`_
+* **Edge Case #3**: _The `wrap around` buffer_ | `lastSent < lastACK + lastSent`
 
 ### Modifications
 * _NEW `packet.h` parameters_
@@ -88,9 +87,10 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 * _NEW `packet.h` parameters_
 * init packet and transport parameters
 >   
-    /* uint8_t SYN */
-    /* uint8_t ACK */
-    /* uint16_t curr_seq */
+    uint8_t SYN                     // connection request sent
+    uint8_t ACK                     // receive confirmation from server
+    /* ESTABLISHED confirms connection setup */
+    uint16_t curr_seq               
 
 _NEW `sockPack` struct_
 * `typedef n_struct sockPack { `
