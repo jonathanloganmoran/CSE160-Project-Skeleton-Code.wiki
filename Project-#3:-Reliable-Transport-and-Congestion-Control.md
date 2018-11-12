@@ -69,11 +69,14 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
 
 **Checking Acknowledgements**
-* **Edge Case #1**: _The `typical` buffer_ | Last byte sent is larger than last byte ACKed
+* **Edge Case #1**: _The `typical` buffer_ | 
+    * Last byte sent is larger than last byte ACKed
 
-* **Edge Case #2**: _The `typical` buffer_ | `ACK == TRUE` when `prev` has been fully queued
+* **Edge Case #2**: _The `typical` buffer_ | 
+    * `ACK == TRUE` when `prev` has been fully queued
 
-* **Edge Case #3**: _The `wrap around` buffer_ | `lastSent < lastACK + lastSent`
+* **Edge Case #3**: _The `wrap around` buffer_ | 
+    * `lastSent < lastACK + lastSent`
 
 ### Modifications
 * _NEW `packet.h` parameters_
@@ -94,9 +97,11 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
     uint16_t curr_seq               
 
 _NEW `sockPack` struct_
-* `typedef n_struct sockPack { `
-    * `nx_uint16_t status`: transmit syn/ack/fin flags
-    * `nx_uint16_t TTL`: detect packet loss with a transport layer sequence num
+>
+     typedef n_struct sockPack { `
+         nx_uint16_t status                         // transmit syn/ack/fin flags
+         /* detect packet loss with a transport layer sequence num */
+         nx_uint16_t TTL                            
 
 _NEW `socket` struct_
 >
