@@ -7,7 +7,7 @@ This is the project wiki for `CSE 160: Computer Networks` Fall '18 course
 Each of the four projects and their implementation is found below:
 * [[Project #1: Flooding and Neighbor Discovery]]
 * [[Project #2: Distance Vector Routing]]
-* Project #3: TBA
+* [[Project #3: Reliable Transport and Congestion Control]]
 * Project #4: TBA
 
 The four projects are designed to emulate various network protocols on the _TinyOS_ TOSSIM simulator
