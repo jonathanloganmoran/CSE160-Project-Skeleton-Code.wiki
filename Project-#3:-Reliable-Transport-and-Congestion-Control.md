@@ -14,9 +14,9 @@ Our goal is to implement a four-tuple connection using a combination of the `src
 
 ### Correctness Constraints
 **Connection setup and teardown**
-* _Packets containing `SYN`/`ACK`/`FIN` flags *do not* carry payload data_
+* _Packets containing `SYN`/`ACK`/`FIN` flags **do not** carry payload data_
 * _You must support multiple, concurrent connections_
-* _Design a transport connection passing `sock` structure_
+* _Design a transport connection that passes `socket` structures_
 
 ### Modifications
 **Connection setup and teardown**
@@ -91,15 +91,15 @@ Our goal is to transmit payload packets reliably using the `seq` and `ACK` field
 * _NEW `packet.h` parameters_
 * init packet and transport parameters
 >   
-    uint8_t SYN                                     // connection request sent
-    uint8_t ACK                                     // receive confirmation from server
+    uint8_t SYN                                       // connection request sent
+    uint8_t ACK                                       // receive confirmation from server
     /* ESTABLISHED confirms connection setup */
     uint16_t curr_seq               
 
 _NEW `sockPack` struct_
 >
      typedef n_struct sockPack { `
-         nx_uint16_t status                         // transmit syn/ack/fin flags
+         nx_uint16_t status                           // transmit syn/ack/fin flags
          /* detect packet loss with a transport layer sequence num */
          nx_uint16_t TTL                            
 
@@ -110,10 +110,14 @@ _NEW `socket` struct_
         nx_uint16_t dest:                             // destination `node.id`
         nx_uint16_t destPort:                         // NEW for T3.1
         nx_uint16_t srcPort:                          // NEW for T3.1
-    /* init write/send for T3.1 buffers */
-    sockPack inbound[MAX_TRANS_SIZE]                  // buffer to store inbound data
-    sockPack outbound[MAX_TRANS_SIZE]                 // buffer to store outbound data
+        /* init write/send for T3.1 buffers */
+        sockPack inbound[MAX_TRANS_SIZE]              // buffer to store inbound data
+        sockPack outbound[MAX_TRANS_SIZE]             // buffer to store outbound data
 
 ### Test Cases
   * TBA
 
+### References
+#### Task #1: Connection set-up and tear-down
+  * Sect. 5.3: Tasks and split-phase calls | _[TinyOS Programming Manual, Stanford](http://csl.stanford.edu/~pal/pubs/tos-programming-web.pdf)_
+  * Project #3: Tips | _Prof. Alberto Cerpa_
