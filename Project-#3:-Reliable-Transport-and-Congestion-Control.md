@@ -47,8 +47,6 @@ _NEW `TCP` timers_
 _NEW `testServer()` and `testClient()` conditions_
   * `event void setTestServer(uint8_t port) {`
 >
-    /* T3.1: init socket_store_t instance pointer */
-
        point to next available socket index
        pull the socket's payload
        set socket src to port
@@ -89,9 +87,36 @@ _NEW `closeConnection()` handler_
        flag pending socket's state as `CLOSED`
        set the `src` to NULL
 
-
+<br>
 _NEW `buff()` usage_
     * pass `TestSim.py` parameters into `setTestClient( .. )` handler
+
+
+_NEW socket finder methods_ <br>
+  * Returns the next socket with `state == CLOSED`
+>
+    /* uint8_t getAvailableSocket() { ..
+         init TCP header index variable
+         init socket instance
+         get num of sockets in struct
+
+         look through every socket instance
+         get socket payload at i
+         check if socket state == CLOSED
+           return index if true
+       }
+  * Returns the socket instance if `src == port`
+>
+    /* socket_store_t* findSocket(uint8_t port) { ..
+         init index variable
+         init socket instance
+         get num of sockets in struct
+
+         look through every socket instance
+         getAddr of socket at i
+         check if the socket's src == port ID
+           return socket instance if true
+       }
 
 ### Test Cases
  * TBA
@@ -155,7 +180,8 @@ _NEW `socket` struct_
 ### Test Cases
   * TBA
 
-### References
-#### Task #1: Connection set-up and tear-down
+## References
+### Task #1
   * Sect. 5.3: Tasks and split-phase calls | _[TinyOS Programming Manual, Stanford](http://csl.stanford.edu/~pal/pubs/tos-programming-web.pdf)_
   * Project #3: Tips | _Prof. Alberto Cerpa_
+### Task #2
