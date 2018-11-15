@@ -124,14 +124,15 @@ _NEW socket finder methods_ <br>
 ## Task #2: Reliability and Sliding Window
 
 ### Objectives
-Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retransmission handling.
+Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retransmission handling
 
 ### Correctness Constraints
 #### Reliable Transport
 * _The `curr_seq` advances in terms of bytes of sent data_
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
-* _Implement a fixed-size "stop and wait" sliding window scheme_
 * _Encapsulate a separate `curr_seq` number within the `TCP header` fields_
+#### Sliding Window
+* _Implement a fixed-size "stop and wait" sliding window scheme_
 
 #### Checking Acknowledgements
 * **Edge Case #1**: _The `typical` buffer_ 
@@ -179,6 +180,15 @@ _NEW `socket` struct_
 
 ### Test Cases
   * TBA
+
+## Design Questions
+  1. _Your transport protocol implementation picks an initial sequence number when establishing a new connection. This might be 1, or it could be a random value. Which is better, and why?_
+
+  2. _Your transport protocol picks the size of a buffer for received data that is used as part of flow control. How large should this buffer be, and why?_
+
+  3. _Our connection setup protocol is vulnerable to the following attack: The attacker sends a large number of connection request (SYN) packets to a particular node, but never sends any data (This is called a SYN flood). What happens to your implementation if it were attacked in this way? How might you have designed the initial handshake protocol (or the protocol implementation) differently to be more robust to this attack?_
+
+  4. _What happens in your implementation when a sender transfers data but never closes a connection? (This is called a FIN attack.) How might we design the protocol differently to better handle this case?_
 
 ## References
 ### Task #1
