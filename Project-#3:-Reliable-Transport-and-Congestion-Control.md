@@ -10,78 +10,116 @@ We will be designing and implementing a protocol for reliable transport, a simpl
 ## Task #1: Connection set-up and tear-down
 
 ### Objectives
-Our goal is to implement a four-tuple connection using a combination of the `src` and `dest` addresses with additional `srcPort` and `destPort` parameters.
+Establish a four-tuple connection using a combination of the `src` and `dest` addresses with additional `srcPort` and `destPort` parameters.
 
 ### Correctness Constraints
 **Connection setup and teardown**
 * _Packets containing `SYN`/`ACK`/`FIN` flags **do not** carry payload data_
-* _You must support multiple, concurrent connections_
-* _Design a transport connection that passes `socket` structures_
+* _You must support multiple, **concurrent** connections_
 
 ### Modifications
-**Connection setup and teardown**
-* _NEW (setup): `SYN`/`SYN+ACK`/`ESTABLISHED` state flags_
+#### Connection setup and teardown
+Design a transport connection that passes `socket` structures <br>
+#### _Completed 11/13, commit: [2682e0e](https://github.com/jonathanloganmoran/CSE160-Project-Skeleton-Code/commit/2682e0ef03f45d6e2a8afa92d3322bbdb1931135)_
+* _**NEW** setup_: `SYN`/`SYN+ACK`/`ESTABLISHED` state flags
 
-* _NEW (setup): `LISTEN` state and `listen()` client initiation_
+* _**NEW** setup_: `LISTEN` state and `listen()` client initiation
 
-* _NEW (timer method): `TCP` socket_
+* _**NEW** timer method_: `TCP` socket
 
-* _NEW (setup): `testServer()` and `testClient()` conditions_
+* _**NEW** setup_: `testServer()` and `testClient()` conditions
 
-* _NEW (teardown): `closeConnection()` handler_
+* _**NEW** teardown_: `closeConnection()` handler
 
-* _NEW (task method): write/send buffers using `buff()`_
-
-* _NEW ()
+* _**NEW** task method_: write/send buffers using `buff()`
 
 ### Pseudocode
+#### Connection setup and teardown
+#### _Completed 11/13, commit: [2682e0e](https://github.com/jonathanloganmoran/CSE160-Project-Skeleton-Code/commit/2682e0ef03f45d6e2a8afa92d3322bbdb1931135)_
 _NEW `TCP` timers_
-  * `inboundTCP.startPeriodic(30000);`
-  * `outboundTCP.startPeriodic(30000);`
+>
+    /* T3.1: init Timer instance for socket routine */
+
+       uses interface Timer<TMilli> as ctimer;
+       init socket ctimer routine on `setTestServer()` call
+       waits for completed connection state (`40000ms` timeout)
 
 _NEW `testServer()` and `testClient()` conditions_
   * `event void setTestServer(uint8_t port) {`
-    * `self == server`
-    *  wire inbound timer
+>
+    /* T3.1: init socket_store_t instance pointer */
+
+       point to next available socket index
+       pull the socket's payload
+       set socket src to port
+
+       start socket timer routine (40,000 ms)
 
   * `event void setTestClient(uint16_t dest, uint8_t srcPort, uint8_t destport, uint16_t bytesize) {`
-    * `self == client`
-    * wire outbound timer
+>
+    /* T3.1: establish a client->server connection */
 
-  * _NEW `closeConnection()` handler_
-    * `self == client`
-    * handle `ACK` and `FIN` requests
+       init socket_store_t pointer
+       init TCP_PAYLOAD instance
+       get next available socket index
+       acquire the next available socket's payload
 
-  * _NEW `buff()` usage_
+       assign socket to srcPort
+       set socket's dest.port and dest.addr values
+       transmit packet with SYN flag
+       increment curr_seq
+
+       set socket state to SYN_SENT (awaiting ACK)
+       start ctimer TCP routine (`30000ms`)
+
+
+_NEW `closeConnection()` handler_
+>
+    /* T3.1: connection teardown (client -> server) */
+
+       init a TCP_PAYLOAD instance
+       point to the server `socket_store_t* srcPort` address
+    
+       set the pending `control.flag` to `FIN`
+       init server `src` and `destPort` addresses
+       transmit packet with `FIN` request
+
+    /* T3.1: client teardown */
+
+       flag pending socket's state as `CLOSED`
+       set the `src` to NULL
+
+
+_NEW `buff()` usage_
     * pass `TestSim.py` parameters into `setTestClient( .. )` handler
-    * 
+
 ### Test Cases
  * TBA
 
 ## Task #2: Reliability and Sliding Window
 
 ### Objectives
-Our goal is to transmit payload packets reliably using the `seq` and `ACK` fields to handle timeouts and retransmission.
+Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retransmission handling.
 
 ### Correctness Constraints
-**Reliable Transport**
+#### Reliable Transport
 * _The `curr_seq` advances in terms of bytes of sent data_
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
+* _Implement a fixed-size "stop and wait" sliding window scheme_
+* _Encapsulate a separate `curr_seq` number within the `TCP header` fields_
 
-**Checking Acknowledgements**
-* **Edge Case #1**: _The `typical` buffer_ | 
-    * Last byte sent is larger than last byte ACKed
+#### Checking Acknowledgements
+* **Edge Case #1**: _The `typical` buffer_ 
+  Last byte sent is larger than last byte ACKed
 
-* **Edge Case #2**: _The `typical` buffer_ | 
+* **Edge Case #2**: _The `typical` buffer_
     * `ACK == TRUE` when `prev` has been fully queued
 
-* **Edge Case #3**: _The `wrap around` buffer_ | 
+* **Edge Case #3**: _The `wrap around` buffer_
     * `lastSent < lastACK + lastSent`
 
 ### Modifications
 * _NEW `packet.h` parameters_
-
-* _NEW `sockPack` struct_
 
 * _NEW `socket` struct_
 
