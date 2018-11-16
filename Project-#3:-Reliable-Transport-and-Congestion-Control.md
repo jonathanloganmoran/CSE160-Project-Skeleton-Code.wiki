@@ -132,7 +132,8 @@ Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retra
 * _The `ACK` number of a lost packet *should not* increment unless it has been received after retransmission_
 * _Encapsulate a separate `curr_seq` number within the `TCP header` fields_
 #### Sliding Window
-* _Implement a fixed-size "stop and wait" sliding window scheme_
+* _Handle complete delivery: use a fixed-size "stop and wait" sliding window scheme_
+
 
 #### Checking Acknowledgements
 * **Edge Case #1**: _The `typical` buffer_ 
@@ -183,10 +184,36 @@ _NEW `socket` struct_
 
 ## Design Questions
   1. _Your transport protocol implementation picks an initial sequence number when establishing a new connection. This might be 1, or it could be a random value. Which is better, and why?_
+>
+    Starting at random is optimal for non-deterministic requests. Initializing 
+    the `current_seq` to start at `1` might cause preemptive errors, since
+    the server will expect a `curr_seq` of `1 + 1 = 2` for the next sent packet.
+    This becomes a problem when another `client` wishes to transmit concurrently,
+    in which a linear incrementing `curr_seq` will overlap the previous connection's
+    next expected `curr_seq` value
+
+    Choosing a starting `curr_seq` at random will better ensure that concurrent
+    connections will not have overlapping sequence numbers
 
   2. _Your transport protocol picks the size of a buffer for received data that is used as part of flow control. How large should this buffer be, and why?_
 
   3. _Our connection setup protocol is vulnerable to the following attack: The attacker sends a large number of connection request (SYN) packets to a particular node, but never sends any data (This is called a SYN flood). What happens to your implementation if it were attacked in this way? How might you have designed the initial handshake protocol (or the protocol implementation) differently to be more robust to this attack?_
+>
+    High number of client `SYN` requests will cause server to repeatedly 
+    send `ACK` replies, timing out for `30000ms` to establish each connection.
+
+    The attacker (`client`) sending the `SYN` flood will ignore the 
+    end-to-end `ACK` requests and continue to flooding the server with `SYN` packets. 
+
+    We attempt to handle this form of attack by requesting a 
+    three-way handshake to confirm the end-to-end connection upon 
+    noticing dropped messages (or in this case, packets without `data`)
+
+    However, we are still subject to false timeout requests. To fix this,
+    we can implement one of several solutions: increasing the size of message queues 
+    to reduce the frequency of timeouts, or choosing to leave assigned ports open
+    before confirming the connection with a `SYN+ACK` flag (requires a go-back-n
+    approach to account for lost packets (if legitimate).
 
   4. _What happens in your implementation when a sender transfers data but never closes a connection? (This is called a FIN attack.) How might we design the protocol differently to better handle this case?_
 
@@ -195,3 +222,6 @@ _NEW `socket` struct_
   * Sect. 5.3: Tasks and split-phase calls | _[TinyOS Programming Manual, Stanford](http://csl.stanford.edu/~pal/pubs/tos-programming-web.pdf)_
   * Project #3: Tips | _Prof. Alberto Cerpa_
 ### Task #2
+
+### Design Questions
+  * Sect. 3.2: TCP `SYN` Flooding | _[RFC 4987, IETF 2007](https://tools.ietf.org/html/rfc4987)_
