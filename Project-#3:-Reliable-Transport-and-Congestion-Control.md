@@ -51,7 +51,7 @@ _NEW `testServer()` and `testClient()` conditions_
        pull the socket's payload
        set socket src to port
 
-       start socket timer routine (40,000 ms)
+       start socket timer routine (30,000 ms)
 
   * `event void setTestClient(uint16_t dest, uint8_t srcPort, uint8_t destport, uint16_t bytesize) {`
 >
@@ -133,7 +133,9 @@ Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retra
 * _Encapsulate a separate `curr_seq` number within the `TCP header` fields_
 #### Sliding Window
 * _Handle complete delivery: use a fixed-size "stop and wait" sliding window scheme_
-
+* _Transmit `16-bit integer` of "data"_
+* _A rough estimate of `RTT ~= 40ms` is used (see [[References]])_
+* _Device-to-device `RTT = 78 ms` (TinyOS `Active message` benchmark)_
 
 #### Checking Acknowledgements
 * **Edge Case #1**: _The `typical` buffer_ 
@@ -196,7 +198,16 @@ _NEW `socket` struct_
     connections will not have overlapping sequence numbers
 
   2. _Your transport protocol picks the size of a buffer for received data that is used as part of flow control. How large should this buffer be, and why?_
-
+>
+    We wish to transmit a "message" (16-bit integer) over the established connection.
+    The buffer should contain enough space to hold packets for both setup/teardown
+    and data transmission. 
+ 
+    The default buffer allocation is `128 bytes`, or 2^21 bits. The default TCP/IP 
+    packet is `48 bytes` in size, but the `socket` packet is only `28`. The default 
+    `128 byte` buffer will hold a full `TCP/IP` packet (`client`) and up to three 
+    `socket` packet (enough for `SYN/`SYN+ACK`/`FIN` requests). 
+ 
   3. _Our connection setup protocol is vulnerable to the following attack: The attacker sends a large number of connection request (SYN) packets to a particular node, but never sends any data (This is called a SYN flood). What happens to your implementation if it were attacked in this way? How might you have designed the initial handshake protocol (or the protocol implementation) differently to be more robust to this attack?_
 >
     High number of client `SYN` requests will cause server to repeatedly 
@@ -221,7 +232,9 @@ _NEW `socket` struct_
 ### Task #1
   * Sect. 5.3: Tasks and split-phase calls | _[TinyOS Programming Manual, Stanford](http://csl.stanford.edu/~pal/pubs/tos-programming-web.pdf)_
   * Project #3: Tips | _Prof. Alberto Cerpa_
+  * Sect. 6.1: Evaluation of TinyOS - Communications | _[TinyOS, UTA](http://crystal.uta.edu/~kumar/cse6306/papers/TinyOS_paper.pdf)_
 ### Task #2
+  * Mote-to-mote communication | _[TinyOS Wiki, Stanford](http://tinyos.stanford.edu/tinyos-wiki/index.php/Mote-mote_radio_communication)_
 
 ### Design Questions
   * Sect. 3.2: TCP `SYN` Flooding | _[RFC 4987, IETF 2007](https://tools.ietf.org/html/rfc4987)_
