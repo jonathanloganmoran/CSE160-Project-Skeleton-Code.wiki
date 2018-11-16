@@ -227,7 +227,16 @@ _NEW `socket` struct_
     approach to account for lost packets (if legitimate).
 
   4. _What happens in your implementation when a sender transfers data but never closes a connection? (This is called a FIN attack.) How might we design the protocol differently to better handle this case?_
+>
+    A FIN attack can be mitigated by maintaining a backlog of incoming client packets.
+    The queue can be handled intermediately, where clients attempting a FIN attack can
+    be blacklisted successfully. Another attempt is to drop repeated `FIN` requests
+    from the same client.
 
+    Another attempt is to drop repeated `FIN` requests from the same client.
+    This can be done in real-time using statistical methods, 
+    checking for spoofed sender addresses.
+    
 ## References
 ### Task #1
   * Sect. 5.3: Tasks and split-phase calls | _[TinyOS Programming Manual, Stanford](http://csl.stanford.edu/~pal/pubs/tos-programming-web.pdf)_
