@@ -148,11 +148,7 @@ Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retra
     * `lastSent < lastACK + lastSent`
 
 ### Modifications
-* _NEW `packet.h` parameters_
-
 * _NEW `socket` struct_
-
-* _NEW `join()` conditions_
 
 ### Pseudocode
 * _NEW `packet.h` parameters_
@@ -162,13 +158,7 @@ Transmit payload packets reliably using the `seq`/`ACK` fields and timeout/retra
     uint8_t ACK                                       // receive confirmation from server
     /* ESTABLISHED confirms connection setup */
     uint16_t curr_seq               
-
-_NEW `sockPack` struct_
->
-     typedef n_struct sockPack { `
-         nx_uint16_t status                           // transmit syn/ack/fin flags
-         /* detect packet loss with a transport layer sequence num */
-         nx_uint16_t TTL                            
+                       
 
 _NEW `socket` struct_
 >
@@ -178,9 +168,7 @@ _NEW `socket` struct_
         nx_uint16_t destPort:                         // NEW for T3.1
         nx_uint16_t srcPort:                          // NEW for T3.1
         /* init write/send for T3.1 buffers */
-        sockPack inbound[MAX_TRANS_SIZE]              // buffer to store inbound data
-        sockPack outbound[MAX_TRANS_SIZE]             // buffer to store outbound data
-
+        socket buff[MAX_TRANS_SIZE]                   // buffer to store inbound data
 ### Test Cases
   * TBA
 
