@@ -64,16 +64,16 @@ Send a message from the server to all connected clients.
 * _The initial client username must be transmitted in the message_
 
 ### Modifications
-* _NEW `PROTOCOL_TCP` socket protocol_
+* _**NEW** socket protocol:_ `PROTOCOL_TCP`
 
-* _NEW `resentCount` variable_
+* _**NEW** socket variable:_ `resentCount`
 
-* _NEW `remainder` byte counter_
+* _**NEW** byte count: `remainder`_
 
-* _NEW `timeout` period_
+* _**NEW** timer period: `timeout`_
 
 ### Pseudocode         
-_NEW `PROTOCOL_TCP` socket protocol_
+_**NEW** socket protocol: `PROTOCOL_TCP`_
 >
     check if dest == TOS_NODE_ID
       init TCP_PAYLOAD reply instance
