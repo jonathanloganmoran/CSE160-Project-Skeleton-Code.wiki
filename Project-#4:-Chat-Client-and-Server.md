@@ -179,7 +179,8 @@ Are the features that are not a good fit simply unnecessary, or are they problem
 
 ### Task #2
   * _Serial communication_ | [TEP 113, Core Working Group](http://www.btnode.ethz.ch/static_docs/tinyos-2.x/html/tep113.html#tep117)_
-  * The Point-to-Point Protocol | _[RFC 1661, Network Working Group](https://tools.ietf.org/html/rfc1661)
+  * _The Point-to-Point Protocol_ | [RFC 1661, Network Working Group](https://tools.ietf.org/html/rfc1661)
 
 ### Task #3
   * _Transmission of Multi-Protocol Datagrams over PPP_ | [RFC 1171, Network Working Group](https://tools.ietf.org/html/rfc1171)
+  * _Hypertext Transfer Protocol_ | [RFC 2616, Network Working Group](https://tools.ietf.org/html/rfc2616#ref-26)
